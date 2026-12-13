@@ -1,7 +1,5 @@
 {
   "name": "TV touchpad remote card",
-  "content_in_root": false,
-  "render_readme": true,
   "filename": "touchpad-card.js",
   "content_in_root": true
 }

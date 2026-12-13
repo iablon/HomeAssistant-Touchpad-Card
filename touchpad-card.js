@@ -298,12 +298,14 @@ baseButton(cssName){
     this.feedback('success');
   });
 
-  button.addEventListener('touchend',e=>{
+  const endPress = e => {
     e.stopImmediatePropagation();
     clearInterval(holdInterval);
     clearTimeout(clickTimer);
     clearTimeout(holdTimer);
-  });
+  };
+  button.addEventListener('touchend', endPress);
+  button.addEventListener('touchcancel', endPress);
   return button;
 }
 
@@ -587,14 +589,14 @@ class ContentCardEditor extends s {
           })}
           ${this.newEntityTab()}
         </div>
-      <ha-select class="main" id="entity-selector"  .value="${ this._config?.[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)]?.entity }"  label="Entity" @selected="${this.updateIt}" @closed="${ev => ev.stopPropagation()}"  >
+      <select class="main" id="entity-selector"  .wanted="${ this._config?.[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)]?.entity }"  label="Entity" @change="${this.updateIt}"  >
       ${Object.keys(this.hass.states).filter(ent => ent.match('media_player[.]')).map((entity) => {
         if (this._config[entity.substring(13)] === undefined && !this.hass.entities[entity].platform.includes('cast'))
-          return y` <mwc-list-item .value="${entity}">${entity}</mwc-list-item> `;
+          return y` <option .value="${entity}">${entity}</option> `;
         else if (this._config[entity.substring(13)] !== undefined && entity.substring(13) === Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)[0] && !this.hass.entities[entity].platform.includes('cast'))
-          return y` <mwc-list-item .value="${entity}" selected>${entity}</mwc-list-item> `;
+          return y` <option .value="${entity}">${entity}</option> `;
                     })}
-      </ha-select>
+      </select>
       ${this._config?.[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)] != undefined ? this.makeMeTabMenu() : null}
       `;
   }
@@ -694,30 +696,30 @@ iconConfig(a, double = false) {
 
 clickConfig(a,double=false){
       let directSelector = y`
-        <ha-select id="${double?a.replace('_','-')+'-':''}click-service-selector" allow-custom-value .value="${ this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].click.type === 'default' ? 'default' : this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].click.entity }" label="What to do on ${a.replace('_','-')} click" @selected="${this.updateIt }" @closed="${ev => ev.stopPropagation()}"  >
-        <mwc-list-item .value="${'default'}">Default</mwc-list-item>
-        <mwc-list-item .value="${'toggle'}"> Toggle</mwc-list-item>
-        <mwc-list-item .value="${'turn-on'}"> Turn on</mwc-list-item>
-        <mwc-list-item .value="${'turn-off'}"> Turn off</mwc-list-item>
+        <select id="${double?a.replace('_','-')+'-':''}click-service-selector" .wanted="${ this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].click.type === 'default' ? 'default' : this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].click.entity }" label="What to do on ${a.replace('_','-')} click" @change="${this.updateIt }"  >
+        <option .value="${'default'}">Default</option>
+        <option .value="${'toggle'}"> Toggle</option>
+        <option .value="${'turn-on'}"> Turn on</option>
+        <option .value="${'turn-off'}"> Turn off</option>
           ${Object.keys(this.hass.states).filter(ent => ent.match(/automation|script/)).map(action => {
-                              return y` <mwc-list-item .value="${action}">${action}</mwc-list-item> `;
+                              return y` <option .value="${action}">${action}</option> `;
                           })}
-        </ha-select>`;
+        </select>`;
       let advancedSelector = y `
-        <ha-select id="${double?a.replace('_','-')+'-':''}click-service-selector"  .value="${ this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].click.type }" label="What to do on ${a} click" @selected="${this.updateIt }" @closed="${ev => ev.stopPropagation()}"  >
-        <mwc-list-item .value="${'default'}">Default</mwc-list-item>
-        <mwc-list-item .value="${'toggle'}"> Toggle</mwc-list-item>
-        <mwc-list-item .value="${'turn-on'}"> Turn on</mwc-list-item>
-        <mwc-list-item .value="${'turn-off'}"> Turn off</mwc-list-item>
+        <select id="${double?a.replace('_','-')+'-':''}click-service-selector"  .wanted="${ this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].click.type }" label="What to do on ${a} click" @change="${this.updateIt }"  >
+        <option .value="${'default'}">Default</option>
+        <option .value="${'toggle'}"> Toggle</option>
+        <option .value="${'turn-on'}"> Turn on</option>
+        <option .value="${'turn-off'}"> Turn off</option>
         ${Object.keys(this.hass.states).filter(ent => ent.match(/automation|script/)).map(action => {
-                              return y` <mwc-list-item .value="${action}">${action}</mwc-list-item> `;
+                              return y` <option .value="${action}">${action}</option> `;
                           })}
-        </ha-select>
-        <ha-select id="${double?a.replace('_','-')+'-':''}click-entity-selector"  .value="${this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].click.entity !== undefined ? this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].click.entity : null}"  label="Entity" @selected="${this.updateIt}" @closed="${ev => ev.stopPropagation()}"  >
+        </select>
+        <select id="${double?a.replace('_','-')+'-':''}click-entity-selector"  .wanted="${this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].click.entity !== undefined ? this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].click.entity : null}"  label="Entity" @change="${this.updateIt}"  >
             ${Object.keys(this.hass.states).filter(e => !e.match(/script|automation|sensor|device_tracker|binary_sensor|number|update|person|sun|zone|persistent_notification|weather|input|camera|counter|select/)).map(entity => {
-                              return y` <mwc-list-item .value="${entity}">${entity}</mwc-list-item> `;
+                              return y` <option .value="${entity}">${entity}</option> `;
                           })}
-          </ha-select>`;
+          </select>`;
         if(this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].click.type.match(/toggle|turn-on|turn-off/))
           return advancedSelector;
         else
@@ -726,31 +728,31 @@ clickConfig(a,double=false){
 
 dblclickConfig(a){
     let directSelector = y`
-      <ha-select id="dblclick-service-selector" allow-custom-value .value="${ this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].dblclick.type.match(/default|no-action/) ? a === 'touchpad' ? 'default' : 'no-action' : this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].dblclick.entity }" label="What to do on ${a} double click" @selected="${this.updateIt }" @closed="${ev => ev.stopPropagation()}"  >
-        <mwc-list-item .value="${a === 'touchpad' ? 'default' : 'no-action'}">${a === 'touchpad' ? 'Default' : 'Nothing'}</mwc-list-item>
-        <mwc-list-item .value="${'toggle'}"> Toggle</mwc-list-item>
-        <mwc-list-item .value="${'turn-on'}"> Turn on</mwc-list-item>
-        <mwc-list-item .value="${'turn-off'}"> Turn off</mwc-list-item>
+      <select id="dblclick-service-selector" .wanted="${ this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].dblclick.type.match(/default|no-action/) ? a === 'touchpad' ? 'default' : 'no-action' : this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].dblclick.entity }" label="What to do on ${a} double click" @change="${this.updateIt }"  >
+        <option .value="${a === 'touchpad' ? 'default' : 'no-action'}">${a === 'touchpad' ? 'Default' : 'Nothing'}</option>
+        <option .value="${'toggle'}"> Toggle</option>
+        <option .value="${'turn-on'}"> Turn on</option>
+        <option .value="${'turn-off'}"> Turn off</option>
           ${Object.keys(this.hass.states).filter(ent => ent.match(/automation|script/)).map(action => {
-                              return y` <mwc-list-item .value="${action}">${action}</mwc-list-item> `;
+                              return y` <option .value="${action}">${action}</option> `;
                           })}
-      </ha-select>`;
+      </select>`;
 
     let advancedSelector = y `
-      <ha-select id="dblclick-service-selector"  .value="${ this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].dblclick.type }" label="What to do on ${a} double click" @selected="${this.updateIt }" @closed="${ev => ev.stopPropagation()}"  >
-        <mwc-list-item .value="${a === 'touchpad' ? 'default' : 'no-action'}">${a === 'touchpad' ? 'Default' : 'Nothing'}</mwc-list-item>
-        <mwc-list-item .value="${'toggle'}"> Toggle</mwc-list-item>
-        <mwc-list-item .value="${'turn-on'}"> Turn on</mwc-list-item>
-        <mwc-list-item .value="${'turn-off'}"> Turn off</mwc-list-item>
+      <select id="dblclick-service-selector"  .wanted="${ this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].dblclick.type }" label="What to do on ${a} double click" @change="${this.updateIt }"  >
+        <option .value="${a === 'touchpad' ? 'default' : 'no-action'}">${a === 'touchpad' ? 'Default' : 'Nothing'}</option>
+        <option .value="${'toggle'}"> Toggle</option>
+        <option .value="${'turn-on'}"> Turn on</option>
+        <option .value="${'turn-off'}"> Turn off</option>
         ${Object.keys(this.hass.states).filter(ent => ent.match(/automation|script/)).map(action => {
-                              return y` <mwc-list-item .value="${action}">${action}</mwc-list-item> `;
+                              return y` <option .value="${action}">${action}</option> `;
                           })}
-      </ha-select>
-      <ha-select id="dblclick-entity-selector"  .value="${this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].dblclick.entity !== undefined ? this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].dblclick.entity : null}"  label="Entity" @selected="${this.updateIt}" @closed="${ev => ev.stopPropagation()}"  >
+      </select>
+      <select id="dblclick-entity-selector"  .wanted="${this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].dblclick.entity !== undefined ? this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].dblclick.entity : null}"  label="Entity" @change="${this.updateIt}"  >
           ${Object.keys(this.hass.states).filter(e => !e.match(/script|automation|sensor|device_tracker|binary_sensor|number|update|person|sun|zone|persistent_notification|weather|input|camera|counter|select/)).map(entity => {
-                            return y` <mwc-list-item .value="${entity}">${entity}</mwc-list-item> `;
+                            return y` <option .value="${entity}">${entity}</option> `;
                         })}
-          </ha-select>`;
+          </select>`;
 
       if(this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].dblclick.type.match(/toggle|turn-on|turn-off/))
         return advancedSelector;
@@ -760,31 +762,31 @@ dblclickConfig(a){
   }
 holdConfig(a){
     let directSelector = y`
-      <ha-select id="hold-service-selector"  .value="${ this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].hold.type.match(/default|no-action/) ? a === 'touchpad' ? 'default' : 'no-action' : this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].hold.entity }" label="What to do on ${a} hold" @selected="${this.updateIt }" @closed="${ev => ev.stopPropagation()}"  >
-        <mwc-list-item .value="${a === 'touchpad' ? 'default' : 'no-action'}">${a === 'touchpad' ? 'Default' : 'Nothing'}</mwc-list-item>
-        <mwc-list-item .value="${'toggle'}"> Toggle</mwc-list-item>
-        <mwc-list-item .value="${'turn-on'}"> Turn on</mwc-list-item>
-        <mwc-list-item .value="${'turn-off'}"> Turn off</mwc-list-item>
+      <select id="hold-service-selector"  .wanted="${ this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].hold.type.match(/default|no-action/) ? a === 'touchpad' ? 'default' : 'no-action' : this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].hold.entity }" label="What to do on ${a} hold" @change="${this.updateIt }"  >
+        <option .value="${a === 'touchpad' ? 'default' : 'no-action'}">${a === 'touchpad' ? 'Default' : 'Nothing'}</option>
+        <option .value="${'toggle'}"> Toggle</option>
+        <option .value="${'turn-on'}"> Turn on</option>
+        <option .value="${'turn-off'}"> Turn off</option>
           ${Object.keys(this.hass.states).filter(ent => ent.match(/automation|script/)).map(action => {
-                              return y` <mwc-list-item .value="${action}">${action}</mwc-list-item> `;
+                              return y` <option .value="${action}">${action}</option> `;
                           })}
-      </ha-select>`;
+      </select>`;
 
     let advancedSelector = y `
-      <ha-select id="hold-service-selector"  .value="${ this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].hold.type }" label="What to do on ${a} hold" @selected="${this.updateIt }" @closed="${ev => ev.stopPropagation()}"  >
-        <mwc-list-item .value="${a === 'touchpad' ? 'default' : 'no-action'}">${a === 'touchpad' ? 'Default' : 'Nothing'}</mwc-list-item>
-        <mwc-list-item .value="${'toggle'}"> Toggle</mwc-list-item>
-        <mwc-list-item .value="${'turn-on'}"> Turn on</mwc-list-item>
-        <mwc-list-item .value="${'turn-off'}"> Turn off</mwc-list-item>
+      <select id="hold-service-selector"  .wanted="${ this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].hold.type }" label="What to do on ${a} hold" @change="${this.updateIt }"  >
+        <option .value="${a === 'touchpad' ? 'default' : 'no-action'}">${a === 'touchpad' ? 'Default' : 'Nothing'}</option>
+        <option .value="${'toggle'}"> Toggle</option>
+        <option .value="${'turn-on'}"> Turn on</option>
+        <option .value="${'turn-off'}"> Turn off</option>
         ${Object.keys(this.hass.states).filter(ent => ent.match(/automation|script/)).map(action => {
-                              return y` <mwc-list-item .value="${action}">${action}</mwc-list-item> `;
+                              return y` <option .value="${action}">${action}</option> `;
                           })}
-      </ha-select>
-      <ha-select id="hold-entity-selector"  .value="${this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].hold.entity !== undefined ? this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].hold.entity : null}"  label="Entity" @selected="${this.updateIt}" @closed="${ev => ev.stopPropagation()}"  >
+      </select>
+      <select id="hold-entity-selector"  .wanted="${this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].hold.entity !== undefined ? this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].hold.entity : null}"  label="Entity" @change="${this.updateIt}"  >
           ${Object.keys(this.hass.states).filter(e => !e.match(/script|automation|sensor|device_tracker|binary_sensor|number|update|person|sun|zone|persistent_notification|weather|input|camera|counter|select/)).map(entity => {
-                            return y` <mwc-list-item .value="${entity}">${entity}</mwc-list-item> `;
+                            return y` <option .value="${entity}">${entity}</option> `;
                         })}
-          </ha-select>`;
+          </select>`;
 
       if(this._config[Object.keys(this.entityTabs).filter(e => this.entityTabs[e] === true)].actions[a].hold.type.match(/toggle|turn-on|turn-off/))
         return advancedSelector;
@@ -1255,9 +1257,35 @@ updateIt(e, ha = this.hass) {
     this.dispatchEvent(chgConfig);
     this.requestUpdate();
   }
+  updated() {
+    this.shadowRoot?.querySelectorAll('select').forEach(sel => {
+      const w = sel.wanted;
+      const i = [...sel.options].findIndex(o => o.value === w);
+      sel.selectedIndex = i;
+    });
+  }
   static get styles(){
     return i$1`
-      ha-select.main{
+      select{
+        box-sizing: border-box;
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 0.5rem;
+        font-size: 1rem;
+        color: var(--primary-text-color);
+        background: var(--secondary-background-color);
+        border: 0;
+        border-bottom: 1px solid var(--divider-color);
+        border-radius: 4px 4px 0 0;
+      }
+      select.main{
+        box-sizing: border-box;
+        padding: 16px 12px;
+        font-size: 1rem;
+        color: var(--primary-text-color);
+        background: var(--input-fill-color, var(--secondary-background-color));
+        border: 0;
+        border-radius: 4px 4px 0 0;
         border-top: 3px solid var(--mdc-theme-primary);
         width: 100%;
         margin-bottom: 0.5rem;
